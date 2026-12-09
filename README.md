@@ -6,6 +6,13 @@ The repository contains a Lit JavaScript frontend and a Spring Boot Java API.
 
 - Java 21 JDK
 - Node.js 22.12+ (required by the Vite version in this project)
+- PostgreSQL
+
+## Set up the database
+
+Create a PostgreSQL database named `objectdetection` (for example with `CREATE DATABASE objectdetection;`). The backend connects to `localhost:5432` with username `postgres` and password `postgres` by default. Override these settings with the `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` environment variables if your local PostgreSQL setup uses different values.
+
+Hibernate creates or updates the tables when the backend starts. In IntelliJ's **Database** tool window, add a PostgreSQL data source using the same host, port, database, and credentials, then refresh the schema to see the `foto` table.
 
 ## Run the backend
 
