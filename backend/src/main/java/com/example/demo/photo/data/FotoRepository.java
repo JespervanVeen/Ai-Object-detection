@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface FotoRepository extends JpaRepository<Foto, Long> {
+    boolean existsByUrl(String url);
 }

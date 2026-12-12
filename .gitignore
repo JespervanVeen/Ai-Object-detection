@@ -1,5 +1,6 @@
 # Java / Maven
 backend/target/
+backend/yolov5s.pt
 backend/.mvn/wrapper/maven-wrapper.jar
 # Node / Vite
 frontend/node_modules/
