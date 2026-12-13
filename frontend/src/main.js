@@ -14,6 +14,7 @@ class AiObjectApp extends LitElement {
     resultaatUrl: { state: true },
     detectieLaden: { state: true },
     detectieFout: { state: true },
+    detectieTaakId: { state: true },
   };
 
   static styles = css`
@@ -60,6 +61,7 @@ class AiObjectApp extends LitElement {
     this.resultaatUrl = '';
     this.detectieLaden = false;
     this.detectieFout = '';
+    this.detectieTaakId = '';
   }
 
   connectedCallback() {
@@ -86,15 +88,29 @@ class AiObjectApp extends LitElement {
     this.geselecteerdeFoto = foto;
     this.resultaatUrl = '';
     this.detectieFout = '';
+    this.detectieTaakId = '';
   }
 
-  // Vraag de backend om YOLO op de gekozen foto uit te voeren.
+  // Start YOLO, wacht op de bevestiging en controleer daarna de taakstatus.
   async voerDetectieUit() {
     this.detectieLaden = true;
     this.detectieFout = '';
 
     try {
-      this.resultaatUrl = await fotoService.haalDetectieOp(this.geselecteerdeFoto.id);
+      const taak = await fotoService.startDetectie(this.geselecteerdeFoto.id);
+      this.detectieTaakId = taak.taakId;
+
+      let status = taak.status;
+      while (status === 'BEZIG') {
+        await new Promise((klaar) => setTimeout(klaar, 1000));
+        status = (await fotoService.haalDetectieStatusOp(taak.taakId)).status;
+      }
+
+      if (status === 'MISLUKT') {
+        throw new Error('YOLO kon de foto niet verwerken.');
+      }
+
+      this.resultaatUrl = await fotoService.haalDetectieResultaatOp(taak.taakId);
     } catch (fout) {
       this.detectieFout = fout.message;
     } finally {
@@ -143,6 +159,7 @@ class AiObjectApp extends LitElement {
     return html`<detection-panel
       .afbeeldingUrl=${this.resultaatUrl || this.geselecteerdeFoto.url}
       .detectieLaden=${this.detectieLaden}
+      .detectieTaakId=${this.detectieTaakId}
       .foutmelding=${this.detectieFout}
       @detectie-starten=${this.voerDetectieUit}
     ></detection-panel>`;

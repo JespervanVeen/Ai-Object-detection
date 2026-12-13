@@ -7,6 +7,7 @@ class DetectionPanel extends LitElement {
   static properties = {
     afbeeldingUrl: { type: String },
     detectieLaden: { type: Boolean },
+    detectieTaakId: { type: String },
     foutmelding: { type: String },
   };
 
@@ -23,6 +24,9 @@ class DetectionPanel extends LitElement {
         <app-button ?disabled=${this.detectieLaden} @button-click=${this._startDetectie}>
           ${this.detectieLaden ? 'YOLO is bezig...' : 'Start YOLO'}
         </app-button>
+        ${this.detectieLaden
+          ? html`<p aria-live="polite">Aanvraag ontvangen. Taaknummer: ${this.detectieTaakId}</p>`
+          : ''}
         ${this.foutmelding ? html`<p role="alert">${this.foutmelding}</p>` : ''}
         <photo-image
           size="large"
